@@ -23,7 +23,9 @@ const real = C.groups.filter(g=>!g.pick);
 const all = real.flatMap(g=>g.items.map(i=>({...i, g:g.id})));
 C.groups.forEach(g=>{ if(g.pick) g.items = all.filter(i=>!i.tab && g.pick.test(i.t)); });
 
-const ph = i => i.img
+const ph = i => i.video
+  ? `<div class="ph"><video src="${i.video}"${i.poster?` poster="${i.poster}"`:''} autoplay muted loop playsinline preload="metadata" aria-label="${esc(i.t)}"></video><span class="shop">${i.shop?'В магазин ↗':'Запросить'}</span></div>`
+  : i.img
   ? `<div class="ph"><img loading="lazy" src="${src(i.img)}" alt="${esc(i.t)}"><span class="shop">${i.tab?'Смотреть →':i.shop?'В магазин ↗':'Запросить'}</span></div>`
   : `<div class="ph ph-empty"><span>фото обновляется</span></div>`;
 const tile = i => `<a class="ptile rv" ${i.tab?`href="#catalog" data-tab="${i.tab}"`:i.shop?`href="${i.shop}" target="_blank" rel="noopener"`:'href="#" data-modal="request"'}>
@@ -37,12 +39,19 @@ const heroBig = C.heroVideo
 const specItem = s => {
   let h = `<div class="spec rv"><div class="k">${s.k}</div>`;
   if(s.vals) h += `<div class="vals">${s.vals.map(v=>`<span>${v}</span>`).join('')}</div>`;
+  if(s.k2) h += `<div class="k" style="margin-top:26px">${s.k2}</div><div class="vals">${s.vals2.map(v=>`<span>${v}</span>`).join('')}</div>`;
   if(s.big) h += `<div class="big">${s.big}</div>`;
   if(s.list) h += `<ul>${s.list.map(v=>`<li>${v}</li>`).join('')}</ul>`;
-  if(s.apps) h += `<ul class="apps">${s.apps.map(a=>`<li><button type="button" data-photo="${esc(a.img||'')}">${a.t}</button></li>`).join('')}</ul>`;
   if(s.note) h += `<p class="small" style="margin-top:14px">${s.note}</p>`;
   return h + `</div>`;
 };
+
+/* применение — слайдер фото с подписями под карточками фасовки */
+const appsSpec = C.specs.find(s=>s.apps);
+const appsSlider = s => `<div class="apps-sl rv">
+    <div class="apps-sl-head"><div class="k">${s.k}</div><div class="apps-sl-nav"><button type="button" data-dir="-1" aria-label="Назад">←</button><button type="button" data-dir="1" aria-label="Вперед">→</button></div></div>
+    <div class="apps-sl-track">${s.apps.map(a=>`<figure class="apps-sl-item">${a.img?`<div class="ph"><img loading="lazy" src="${src(a.img)}" alt=""></div>`:`<div class="ph ph-empty"><span>фото обновляется</span></div>`}<figcaption>${a.t}</figcaption></figure>`).join('')}</div>
+  </div>`;
 
 const html = `
 <div class="wrap crumbs"><a href="https://orekhprom.ru/">Главная</a><span class="sep">/</span><a href="b2b.html">B2B</a><span class="sep">/</span><span class="cur">${C.crumb}</span></div>
@@ -88,16 +97,17 @@ const html = `
 
 <section class="dark cat-dark"><div class="wrap">
   <div class="sec-head"><div><h2 class="h-l">Фасовка и применение</h2></div></div>
-  <div class="specs">${C.specs.map(specItem).join('')}</div>
+  <div class="specs${appsSpec?' specs-2':''}">${C.specs.filter(s=>!s.apps).map(specItem).join('')}</div>
+  ${appsSpec?appsSlider(appsSpec):''}
 </div></section>
 
 <section><div class="wrap">
   <div class="sec-head"><div><h2 class="h-l">От запроса до регулярных поставок</h2></div><button class="btn outline" data-modal="request">Обсудить задачу</button></div>
   <div class="grid-4">${[
-    ['01','Запрос','Фиксируем задачу: продукт, рецептура, объем, требования к фракции и упаковке.'],
-    ['02','Образцы','Технологи инновационного центра подбирают позиции и отправляют образцы на тест.'],
-    ['03','Спецификация','Согласуем параметры, документы качества и график отгрузок.'],
-    ['04','Поставки','Отгружаем со своих складов — регулярно и в нужном объеме по всей России.']
+    ['01','Запрос','Фиксируем задачу: продукт, рецептура, объем, требования к фракции и упаковке'],
+    ['02','Образцы','Технологи инновационного центра подбирают позиции и отправляют образцы на тест'],
+    ['03','Спецификация','Согласуем параметры, документы качества и график отгрузок'],
+    ['04','Поставки','Отгружаем со своих складов — регулярно и в нужном объеме по всей России']
   ].map(s=>`<div class="spec rv" style="background:var(--panel)"><div class="big" style="font-size:28px;color:var(--ink-35)">${s[0]}</div><h3 class="h-s" style="margin:40px 0 10px">${s[1]}</h3><p class="muted" style="font-size:15px">${s[2]}</p></div>`).join('')}</div>
 </div></section>
 
@@ -111,8 +121,8 @@ const html = `
     <div>
       <span class="eyebrow" style="color:rgba(255,255,255,.55)">запрос на производство</span>
       <h2 style="margin-top:18px">${C.ctaTitle||'Подберем ингредиенты под ваш продукт'}</h2>
-      <p>Опишите задачу — технологи предложат позиции из ассортимента или разработают индивидуальную рецептуру.</p>
-      <div class="contacts"><a href="tel:88612125460">8 (861) 212 54 60</a><span>Отдел продаж делового и кондитерского рынка</span></div>
+      <p>Опишите задачу — технологи предложат позиции из ассортимента или разработают индивидуальную рецептуру</p>
+      <div class="contacts"><a href="tel:88005554161">8 (800) 555-41-61</a><span>Отдел продаж делового и кондитерского рынка</span></div>
     </div>
     <div class="on-dark">
       <form class="form" novalidate>
@@ -127,9 +137,7 @@ const html = `
       <div class="form-ok"><div class="ic">✓</div><h3>Запрос отправлен</h3><p style="color:rgba(255,255,255,.7)">Менеджер свяжется с вами в течение рабочего дня.</p></div>
     </div>
   </div>
-</div></section>
-
-<div class="modal photo-modal" id="m-photo" role="dialog" aria-modal="true" aria-label="Фото"><div class="box"><button class="x" data-close>✕</button><div class="pm-ph"></div><div class="pm-cap"></div></div></div>`;
+</div></section>`;
 
 document.getElementById('cat').innerHTML = html;
 
@@ -158,14 +166,14 @@ body.addEventListener('click', e=>{
   document.getElementById('catalog').scrollIntoView({behavior:'smooth'});
 });
 
-/* применение: фото по клику */
-document.addEventListener('click', e=>{
-  const b = e.target.closest('[data-photo]'); if(!b) return;
-  const m = document.getElementById('m-photo'), img = b.dataset.photo;
-  m.querySelector('.pm-ph').className = 'pm-ph' + (img?'':' ph-empty');
-  m.querySelector('.pm-ph').innerHTML = img ? `<img src="${src(img)}" alt="">` : '<span>фото обновляется</span>';
-  m.querySelector('.pm-cap').textContent = b.textContent;
-  window.openModal && window.openModal('photo');
+/* применение: стрелки слайдера листают на ширину карточки */
+document.querySelectorAll('.apps-sl').forEach(sl=>{
+  const tr = sl.querySelector('.apps-sl-track');
+  sl.querySelector('.apps-sl-nav').addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    const it = tr.querySelector('.apps-sl-item');
+    tr.scrollBy({left:(+b.dataset.dir)*(it ? it.offsetWidth+16 : 300), behavior:'smooth'});
+  });
 });
 
 const st = document.createElement('style');
@@ -189,6 +197,26 @@ st.textContent = `
   .cat-dark .spec .small{color:rgba(255,255,255,.55);}
   .cat-dark .spec .muted{color:rgba(255,255,255,.65);}
   .cat-dark .h-l{color:#fff;}
+  /* фасовка: две карточки + слайдер применения */
+  .specs.specs-2{grid-template-columns:repeat(2,1fr);}
+  @media (max-width:900px){ .specs.specs-2{grid-template-columns:1fr;} }
+  .apps-sl{margin-top:20px; background:rgba(255,255,255,.06); border-radius:var(--r); padding:30px; color:#fff;}
+  .apps-sl-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:22px;}
+  .apps-sl-head .k{margin:0; font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.5);}
+  .apps-sl-nav{display:flex; gap:8px;}
+  .apps-sl-nav button{width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:none; color:#fff; font-size:16px; cursor:pointer; transition:background .2s, color .2s;}
+  .apps-sl-nav button:hover{background:#fff; color:var(--ink);}
+  .apps-sl-track{display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 48px) / 4); gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none;}
+  .apps-sl-track::-webkit-scrollbar{display:none;}
+  .apps-sl-item{margin:0; scroll-snap-align:start;}
+  .apps-sl-item .ph{aspect-ratio:4/3; border-radius:16px; overflow:hidden; background:rgba(255,255,255,.08);}
+  .apps-sl-item .ph img{width:100%; height:100%; object-fit:cover;}
+  .apps-sl-item .ph.ph-empty{background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 14px,rgba(255,255,255,.1) 14px 28px)!important; color:rgba(255,255,255,.6);}
+  .apps-sl-item .ph.ph-empty span{background:rgba(255,255,255,.12); box-shadow:none;}
+  .apps-sl-item figcaption{margin-top:12px; font-size:16px; font-weight:500; line-height:1.3;}
+  @media (max-width:900px){ .apps-sl-track{grid-auto-columns:calc((100% - 16px) / 2);} }
+  @media (max-width:560px){ .apps-sl{padding:22px 18px;} .apps-sl-track{grid-auto-columns:78%;} }
+  .ptile .ph video{width:100%; height:100%; object-fit:cover; display:block;}
   @media (max-width:900px){ .cat-dark .sec-head[style]{margin-top:64px!important;} }
 `;
 document.head.appendChild(st);

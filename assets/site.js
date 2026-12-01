@@ -90,7 +90,7 @@ function header(){
       <div class="top"><a href="https://orekhprom.ru/" class="logo" style="width:130px">${LOGO}</a><button class="x" id="offcX" aria-label="Закрыть">✕</button></div>
       <nav>${mob}</nav>
       <div class="bottom">
-        <a class="phone" href="tel:88005554161">8 (800) 555 41 61</a>
+        <a class="phone" href="tel:88005554161">8 (800) 555-41-61</a>
         <div class="small">Краснодар, ул. Красных Партизан, д. 2/4 А</div>
         <a href="https://orekhprom.shop/" class="btn">Интернет-магазин</a>
         <button class="btn outline" data-modal="request">Оставить заявку</button>
@@ -111,9 +111,8 @@ function footer(){
       <div class="ft-col"><h4>B2B</h4><a href="b2b-nuts.html">Орехи</a><a href="b2b-pastes.html">Пасты</a><a href="b2b-ingredients.html">Ингредиенты</a><a href="b2b-fillings.html">Начинки</a><a href="https://orekhprom.ru/stm/">СТМ</a></div>
       <div class="ft-col"><h4>Бренды</h4><a href="brands.html#tz">Твердый знак</a><a href="brands.html#em">Ем!</a><a href="em.html">Пасты и начинки ЕМ!</a><a href="sneki.html">Гастро-снеки</a><a href="https://orekhprom.shop/">Интернет-магазин</a></div>
       <div class="ft-contacts">
-        <a class="phone" href="tel:88005554161">8 (800) 555 41 61</a>
+        <a class="phone" href="tel:88005554161">8 (800) 555-41-61</a>
         <div class="note">Бесплатно по России, пн–пт 9:00–18:00</div>
-        <div>8 (861) 212 54 60</div>
         <div>info@orekh.com</div>
         <div>350012, г. Краснодар,<br>ул. Красных Партизан, д. 2/4 А</div>
         <button class="btn light sm" data-modal="request">Оставить заявку</button>
