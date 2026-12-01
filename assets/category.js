@@ -23,15 +23,14 @@ const real = C.groups.filter(g=>!g.pick);
 const all = real.flatMap(g=>g.items.map(i=>({...i, g:g.id})));
 C.groups.forEach(g=>{ if(g.pick) g.items = all.filter(i=>!i.tab && g.pick.test(i.t)); });
 
-/* плитка: со ссылкой на магазин или на вкладку — ссылка с подписью; без них — просто карточка (без «Запросить» и формы) */
-const badge = i => i.tab ? 'Смотреть →' : i.shop ? 'В магазин ↗' : '';
+/* плитка: просто карточка без ссылок и формы; только плитка-раздел (tab) открывает вкладку. Поле shop в данных не выводится */
+const badge = i => i.tab ? 'Смотреть →' : '';
 const ph = i => i.img
   ? `<div class="ph"><img loading="lazy" src="${src(i.img)}" alt="${esc(i.t)}">${badge(i)?`<span class="shop">${badge(i)}</span>`:''}</div>`
   : `<div class="ph ph-empty"><span>фото обновляется</span></div>`;
 const tile = i => {
   const inner = `${ph(i)}<div class="nm">${i.t}</div>${i.m?`<div class="meta">${i.m}</div>`:''}`;
   if (i.tab) return `<a class="ptile rv" href="#catalog" data-tab="${i.tab}">${inner}</a>`;
-  if (i.shop) return `<a class="ptile rv" href="${i.shop}" target="_blank" rel="noopener">${inner}</a>`;
   return `<div class="ptile rv">${inner}</div>`;
 };
 
