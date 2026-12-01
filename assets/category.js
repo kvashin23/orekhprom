@@ -23,14 +23,17 @@ const real = C.groups.filter(g=>!g.pick);
 const all = real.flatMap(g=>g.items.map(i=>({...i, g:g.id})));
 C.groups.forEach(g=>{ if(g.pick) g.items = all.filter(i=>!i.tab && g.pick.test(i.t)); });
 
-const ph = i => i.video
-  ? `<div class="ph"><video src="${i.video}"${i.poster?` poster="${i.poster}"`:''} autoplay muted loop playsinline preload="metadata" aria-label="${esc(i.t)}"></video><span class="shop">${i.shop?'В магазин ↗':'Запросить'}</span></div>`
-  : i.img
-  ? `<div class="ph"><img loading="lazy" src="${src(i.img)}" alt="${esc(i.t)}"><span class="shop">${i.tab?'Смотреть →':i.shop?'В магазин ↗':'Запросить'}</span></div>`
+/* плитка: со ссылкой на магазин или на вкладку — ссылка с подписью; без них — просто карточка (без «Запросить» и формы) */
+const badge = i => i.tab ? 'Смотреть →' : i.shop ? 'В магазин ↗' : '';
+const ph = i => i.img
+  ? `<div class="ph"><img loading="lazy" src="${src(i.img)}" alt="${esc(i.t)}">${badge(i)?`<span class="shop">${badge(i)}</span>`:''}</div>`
   : `<div class="ph ph-empty"><span>фото обновляется</span></div>`;
-const tile = i => `<a class="ptile rv" ${i.tab?`href="#catalog" data-tab="${i.tab}"`:i.shop?`href="${i.shop}" target="_blank" rel="noopener"`:'href="#" data-modal="request"'}>
-  ${ph(i)}
-  <div class="nm">${i.t}</div>${i.m?`<div class="meta">${i.m}</div>`:''}</a>`;
+const tile = i => {
+  const inner = `${ph(i)}<div class="nm">${i.t}</div>${i.m?`<div class="meta">${i.m}</div>`:''}`;
+  if (i.tab) return `<a class="ptile rv" href="#catalog" data-tab="${i.tab}">${inner}</a>`;
+  if (i.shop) return `<a class="ptile rv" href="${i.shop}" target="_blank" rel="noopener">${inner}</a>`;
+  return `<div class="ptile rv">${inner}</div>`;
+};
 
 const heroBig = C.heroVideo
   ? `<video src="${C.heroVideo}" poster="${src(C.heroPoster||C.hero[0])}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
@@ -49,7 +52,7 @@ const specItem = s => {
 /* применение — слайдер фото с подписями под карточками фасовки */
 const appsSpec = C.specs.find(s=>s.apps);
 const appsSlider = s => `<div class="apps-sl rv">
-    <div class="apps-sl-head"><div class="k">${s.k}</div><div class="apps-sl-nav"><button type="button" data-dir="-1" aria-label="Назад">←</button><button type="button" data-dir="1" aria-label="Вперед">→</button></div></div>
+    <div class="apps-sl-head"><div class="k">${s.k}</div></div>
     <div class="apps-sl-track">${s.apps.map(a=>`<figure class="apps-sl-item">${a.img?`<div class="ph"><img loading="lazy" src="${src(a.img)}" alt=""></div>`:`<div class="ph ph-empty"><span>фото обновляется</span></div>`}<figcaption>${a.t}</figcaption></figure>`).join('')}</div>
   </div>`;
 
@@ -166,15 +169,6 @@ body.addEventListener('click', e=>{
   document.getElementById('catalog').scrollIntoView({behavior:'smooth'});
 });
 
-/* применение: стрелки слайдера листают на ширину карточки */
-document.querySelectorAll('.apps-sl').forEach(sl=>{
-  const tr = sl.querySelector('.apps-sl-track');
-  sl.querySelector('.apps-sl-nav').addEventListener('click', e=>{
-    const b = e.target.closest('button'); if(!b) return;
-    const it = tr.querySelector('.apps-sl-item');
-    tr.scrollBy({left:(+b.dataset.dir)*(it ? it.offsetWidth+16 : 300), behavior:'smooth'});
-  });
-});
 
 const st = document.createElement('style');
 st.textContent = `
@@ -203,9 +197,6 @@ st.textContent = `
   .apps-sl{margin-top:20px; background:rgba(255,255,255,.06); border-radius:var(--r); padding:30px; color:#fff;}
   .apps-sl-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:22px;}
   .apps-sl-head .k{margin:0; font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.5);}
-  .apps-sl-nav{display:flex; gap:8px;}
-  .apps-sl-nav button{width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:none; color:#fff; font-size:16px; cursor:pointer; transition:background .2s, color .2s;}
-  .apps-sl-nav button:hover{background:#fff; color:var(--ink);}
   .apps-sl-track{display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 48px) / 4); gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none;}
   .apps-sl-track::-webkit-scrollbar{display:none;}
   .apps-sl-item{margin:0; scroll-snap-align:start;}
@@ -216,7 +207,6 @@ st.textContent = `
   .apps-sl-item figcaption{margin-top:12px; font-size:16px; font-weight:500; line-height:1.3;}
   @media (max-width:900px){ .apps-sl-track{grid-auto-columns:calc((100% - 16px) / 2);} }
   @media (max-width:560px){ .apps-sl{padding:22px 18px;} .apps-sl-track{grid-auto-columns:78%;} }
-  .ptile .ph video{width:100%; height:100%; object-fit:cover; display:block;}
   @media (max-width:900px){ .cat-dark .sec-head[style]{margin-top:64px!important;} }
 `;
 document.head.appendChild(st);
